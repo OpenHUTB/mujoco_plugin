@@ -257,8 +257,10 @@ assets/mujoco_menagerie/robotiq_2f85/
 <h4 id="_9">处理</h4>
 <ul>
 <li>计算 PID 误差</li>
+<li>首步没有上一步误差，不计算微分项，避免 <code>error / dt</code> 的微分冲击</li>
 <li>做积分限幅，避免积分发散</li>
 <li>做推力限幅，避免输出过大</li>
+<li>提供 <code>reset()</code> 清除积分项与上一步误差；<code>run_hover_test</code>、Viewer 演示与测绘任务仿真开始前都会调用，前后两次测试互不影响</li>
 </ul>
 <h4 id="_10">输出</h4>
 <ul>
