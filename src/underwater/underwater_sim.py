@@ -144,7 +144,6 @@ class UnderwaterSimulation:
 
         density = self.config["fluid_density"]
         viscosity = self.config["fluid_viscosity"]
-        buoyancy_force = density * self.g * self.volume
 
         scenarios = {
             "纵向平移 (端面迎水，阻力小)": {"force": [0, 0, 500, 0, 0, 0], "track_axis": 2},
@@ -167,19 +166,24 @@ class UnderwaterSimulation:
             joint_id = model.body_jntadr[body_id]
             qvel_addr = model.jnt_dofadr[joint_id]
 
+            # 抵消整机（含机械臂）重力，使 ROV 保持中性浮力：
+            # 撤销脉冲后只剩流体阻尼，速度衰减曲线不受净浮力或重力的干扰
+            weight_force = np.array([0.0, 0.0, -model.opt.gravity[2] * model.body_subtreemass[body_id]])
+
             log_t, log_v = [], []
             steps = int(3.0 / model.opt.timestep)
             dt = model.opt.timestep
             drag_coeff = self.config.get("ocean_drag_coeff", 10.0)
 
             for i in range(steps):
-                data.xfrc_applied[body_id, 2] = buoyancy_force
-                
+                # 每一步重新设置外力：重力补偿 + 前 0.1 s 叠加脉冲。
+                # xfrc_applied 的力作用在 ROV 本体质心，而补偿力应作用在整机质心，
+                # 因此补上力偏移产生的力矩，避免机械臂重量带来摆动
+                lever = data.subtree_com[body_id] - data.xipos[body_id]
+                data.xfrc_applied[body_id, :3] = weight_force
+                data.xfrc_applied[body_id, 3:] = np.cross(lever, weight_force)
                 if data.time < 0.1:
-                    data.xfrc_applied[body_id] = np.array(config["force"])
-                else:
-                    data.xfrc_applied[body_id][:2] = 0.0
-                    data.xfrc_applied[body_id][3:] = 0.0
+                    data.xfrc_applied[body_id] += config["force"]
 
                 # 洋流拖曳力
                 if self.ocean_current:
