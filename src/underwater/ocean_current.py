@@ -100,15 +100,13 @@ class GaussMarkovCurrent:
         self._speed += self.mu * (self.mean_speed - self._speed) * dt + noise_s
         self._speed = max(0.0, self._speed)  # 速度非负
 
-        # ── 水平角度 ──
+        # ── 水平角度（与速度幅值使用同一离散化：噪声项只乘 √dt）──
         noise_h = self.noise_amp * np.sqrt(dt) * self._rng.standard_normal()
-        self._horiz_angle += (self.mu * (self.mean_horizontal_angle - self._horiz_angle)
-                              + noise_h) * dt
+        self._horiz_angle += self.mu * (self.mean_horizontal_angle - self._horiz_angle) * dt + noise_h
 
         # ── 垂直角度 ──
         noise_v = self.noise_amp * np.sqrt(dt) * self._rng.standard_normal()
-        self._vert_angle += (self.mu * (self.mean_vertical_angle - self._vert_angle)
-                             + noise_v) * dt
+        self._vert_angle += self.mu * (self.mean_vertical_angle - self._vert_angle) * dt + noise_v
 
         # ── 计算笛卡尔速度向量 ──
         # NED 坐标系：X=北, Y=东, Z=向下
@@ -224,14 +222,17 @@ class TurbulentCurrent:
     """
     湍流扰动 — 简化随机涡度场
     
-    使用基于相关长度尺度的指数衰减随机场：
+    沿机器人轨迹采用空间指数相关的一阶自回归 (AR(1)) 随机场：
     
-        V_turb(x, y, z) = σ_turb · exp(-||x-x0|| / L) · η
+        ρ   = exp(-Δs / L)
+        V_k = ρ · V_{k-1} + σ_turb · √(1 - ρ²) · η
     
-    其中 η 是标准正态分布随机数，L 是湍流积分尺度。
+    其中 Δs 是与上次采样位置的距离，η 是标准正态分布随机向量，
+    L 是湍流积分尺度。首次采样 V_0 = σ_turb · η，返回前再乘以缩放因子 0.5。
     
     该模型保证：
-    - 空间连续：相邻位置的湍流速度相关
+    - 空间连续：相邻位置的湍流速度相关，相距 L 时相关系数衰减到 1/e
+    - 平稳：扰动强度不随位置和时间衰减，原地不动时扰动保持不变
     - 各向同性：三个方向扰动强度相同
     - 可重置：仿真重置时清除历史状态
     
@@ -247,6 +248,7 @@ class TurbulentCurrent:
         self.intensity = intensity
         self.integral_scale = integral_scale
         self._last_pos = None  # 上次位置
+        self._last_noise = None  # 上次的湍流分量（未缩放）
         self._rng = np.random.default_rng(seed)
 
     def get_velocity_at(self, x: float, y: float, z: float,
@@ -262,24 +264,26 @@ class TurbulentCurrent:
             湍流速度扰动向量 (m/s)
         """
         pos = np.array([float(x), float(y), float(z)])
+        eta = self._rng.standard_normal(3)
 
         if self._last_pos is not None:
             dist = np.linalg.norm(pos - self._last_pos)
-            # 指数衰减相关模型
+            # 指数衰减相关模型：保留上次湍流的相关部分，再补充不相关部分
             correlation = np.exp(-dist / max(self.integral_scale, 1e-6))
-            # 新湍流分量 = 不相关部分
-            noise_strength = self.intensity * np.sqrt(1.0 - correlation ** 2)
+            noise = (correlation * self._last_noise
+                     + self.intensity * np.sqrt(1.0 - correlation ** 2) * eta)
         else:
-            noise_strength = self.intensity
+            noise = self.intensity * eta
 
-        noise = noise_strength * self._rng.standard_normal(3)
         self._last_pos = pos
+        self._last_noise = noise
 
         return noise * 0.5  # 缩放因子
 
     def reset(self):
         """重置湍流历史状态（仿真重置时调用）"""
         self._last_pos = None
+        self._last_noise = None
 
 
 # ──────────────────────────────────────────────────────────────
