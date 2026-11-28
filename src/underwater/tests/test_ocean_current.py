@@ -19,8 +19,8 @@ import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from ocean_current import (CurrentLayer, OceanCurrentCascade, StratifiedCurrent,
-                           apply_current_drag)
+from ocean_current import (CurrentLayer, GaussMarkovCurrent, OceanCurrentCascade,
+                           StratifiedCurrent, TurbulentCurrent, apply_current_drag)
 
 DT = 0.002
 
@@ -78,6 +78,48 @@ def test_stratified_layer_order_does_not_matter():
     shuffled = [LAYERS[1], LAYERS[2], LAYERS[0]]
     strat = StratifiedCurrent([CurrentLayer(**l) for l in shuffled])
     assert np.allclose(strat.get_velocity_at(-10.0, DT), _layer_velocity(LAYERS[1]))
+
+
+# ── Gauss-Markov 过程 ─────────────────────────────────────
+
+def test_gauss_markov_angle_noise_scales_with_sqrt_dt():
+    """角度与速度幅值同样按 σ·√dt 随机游走（μ = 0 时增量标准差为 σ·√dt）"""
+    sigma = 0.5
+    gm = GaussMarkovCurrent(mean_speed=1.0, mu=0.0, noise_amp=sigma, seed=0)
+    horiz, vert = [], []
+    for _ in range(5000):
+        gm.update(DT)
+        horiz.append(gm.current_horizontal_angle)
+        vert.append(gm.current_vertical_angle)
+
+    expected = sigma * math.sqrt(DT)
+    assert np.std(np.diff(horiz)) == pytest.approx(expected, rel=0.1)
+    assert np.std(np.diff(vert)) == pytest.approx(expected, rel=0.1)
+
+
+# ── 湍流扰动 ──────────────────────────────────────────────
+
+def test_turbulence_is_frozen_at_a_fixed_position():
+    """湍流是空间随机场：原地不动时扰动保持不变，而不是衰减为 0"""
+    turb = TurbulentCurrent(intensity=0.2, integral_scale=1.0, seed=0)
+    first = turb.get_velocity_at(0.0, 0.0, -1.0, DT)
+    for _ in range(10):
+        v = turb.get_velocity_at(0.0, 0.0, -1.0, DT)
+        assert np.allclose(v, first)
+    assert np.linalg.norm(first) > 0.0
+
+
+def test_turbulence_spatial_correlation_and_intensity():
+    """沿轨迹每走 Δs，相邻采样的相关系数为 exp(-Δs/L)，扰动强度保持不变"""
+    intensity, scale, step = 0.2, 1.0, 0.1
+    turb = TurbulentCurrent(intensity=intensity, integral_scale=scale, seed=0)
+    samples = np.array([turb.get_velocity_at(i * step, 0.0, -1.0, DT)
+                        for i in range(20000)])
+
+    for axis in range(3):
+        x = samples[:, axis]
+        assert np.std(x) == pytest.approx(0.5 * intensity, rel=0.1)
+        assert np.corrcoef(x[:-1], x[1:])[0, 1] == pytest.approx(math.exp(-step / scale), abs=0.03)
 
 
 # ── 级联模型 ──────────────────────────────────────────────
