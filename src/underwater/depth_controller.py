@@ -16,7 +16,12 @@ class PIDDepthController:
         self.feedforward_gain = feedforward_gain  # 洋流前馈增益
         
         self.integral_error = 0.0
-        self.prev_error = 0.0
+        self.prev_error = None  # 尚无上一步误差：首步不计算微分项
+
+    def reset(self):
+        """清除积分项与上一步误差（开始新的仿真或切换目标场景前调用）"""
+        self.integral_error = 0.0
+        self.prev_error = None
 
     def compute(self, target_depth, current_depth, dt, current_velocity=0.0):
         """
@@ -35,7 +40,11 @@ class PIDDepthController:
         # 积分限幅 (Anti-windup)，防止积分爆炸
         self.integral_error = max(min(self.integral_error, 100.0), -100.0)
         
-        derivative = (error - self.prev_error) / dt if dt > 0 else 0.0
+        # 首步没有上一步误差，若按 0 计算会产生 error/dt 的微分冲击
+        if self.prev_error is None or dt <= 0:
+            derivative = 0.0
+        else:
+            derivative = (error - self.prev_error) / dt
         
         # PID 控制量
         thrust_pid = (self.kp * error) + (self.ki * self.integral_error) + (self.kd * derivative)
