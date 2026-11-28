@@ -210,6 +210,9 @@ class UnderwaterSimulation:
         body_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "rov")
         joint_id = model.body_jntadr[body_id]
         qpos_addr = model.jnt_qposadr[joint_id]
+
+        # 每次测试从干净的控制器状态开始，不继承上一次测试的积分项
+        self.depth_controller.reset()
         
         buoyancy_force = model.opt.density * self.g * self.volume
         dt = model.opt.timestep
@@ -299,8 +302,7 @@ class UnderwaterSimulation:
         qpos_addr_active = model_active.jnt_qposadr[joint_id_active]
         target_depth = -1.5 
         
-        self.depth_controller.integral_error = 0.0
-        self.depth_controller.prev_error = 0.0
+        self.depth_controller.reset()
 
         def active_control_callback(m, d):
             d.xfrc_applied[body_id_active, 2] = buoyancy_force

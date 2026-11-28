@@ -157,6 +157,7 @@ class SurveySimulation:
         dt = self.model.opt.timestep
         max_steps = int(m["timeout_seconds"] / dt)
         self.vel_integral[:] = 0.0
+        self.depth_controller.reset()
 
         times, traj, ctes, speeds = [], [], [], []
         finished = False
