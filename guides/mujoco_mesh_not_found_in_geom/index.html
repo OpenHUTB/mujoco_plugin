@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <link rel="shortcut icon" href="../../img/favicon.ico" />
+    <title>MuJoCo 编译报错：mesh '...' not found in geom（UE4.26） - Mujoco 插件</title>
+    <link rel="stylesheet" href="../../css/theme.css" />
+    <link rel="stylesheet" href="../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "MuJoCo \u7f16\u8bd1\u62a5\u9519\uff1amesh \u0027...\u0027 not found in geom\uff08UE4.26\uff09";
+        var mkdocs_page_input_path = "guides/mujoco_mesh_not_found_in_geom.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../.." class="icon icon-home"> Mujoco 插件
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+      <input type="text" name="q" placeholder="搜索文档" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../paper/">介绍</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../getting_started/">入门</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../features/">特性</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../mujoco_import/">MJCF 导入</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../dev/URLabEditor/">URLab 编辑器</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../geometry_authoring/">几何体与碰撞</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../controller_framework/">控制器框架</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../debug_visualization/">调试可视化</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../perturbation/">交互式扰动</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../possession_twist/">持有和扭转控制</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../blueprint_reference/">使用蓝图编写脚本</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../zmq_networking/">ZMQ 网络与 ROS 2</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../policy_bridge/">URLab 桥接</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../mjcf_schema_coverage/">MJCF 模式覆盖率</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../architecture/">架构</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../introduction/">引擎插件开发入门</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../ms/human_700/">肌肉骨骼人</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../humanoid/g1/">人形机器人</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../underwater/">水下机器人</a>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../..">Mujoco 插件</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../.." class="icon icon-home" aria-label="Docs"></a></li>
+      <li class="breadcrumb-item active">MuJoCo 编译报错：mesh '...' not found in geom（UE4.26）</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/OpenHUTB/mujoco_plugin/edit/main/docs/guides/mujoco_mesh_not_found_in_geom.md"> 编辑页面</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="mujoco-mesh-not-found-in-geomue426">MuJoCo 编译报错：mesh '...' not found in geom（UE4.26）</h1>
+<p>本文记录在 <strong>UE4.26 + CarlaUE4（hutb 工程）</strong> 中，PIE 运行从 MJCF 导入的机器人（凡是包含 <code>&lt;geom type="mesh"&gt;</code> 的模型）时，<code>mj_compile</code> 报 <code>mesh '...' not found in geom N</code>、物理线程不启动的问题：现象、完整日志、根因分析与修复方案。</p>
+<blockquote>
+<p>插件：UnrealRoboticsLab / URLab（<code>hutb/Unreal/CarlaUE4/Plugins/UnrealRoboticsLab</code>）</p>
+</blockquote>
+<hr />
+<h2 id="1">1. 现象</h2>
+<ul>
+<li>编辑态一切正常：XML 能导入，蓝图和网格能显示、能拖进关卡；</li>
+<li><strong>PIE / 场景编译时弹出编译失败对话框</strong>，日志报某个 mesh 不存在（下图以 MS-Human-700 为例，其他含 mesh 的模型表现相同）：</li>
+</ul>
+<p><img alt="PIE 编译失败示例：mesh 不存在" src="../img/mujoco_mesh_not_found_ms_human.png" /></p>
+<p><div class="highlight"><pre><span></span><code>MuJoCo compile failed:
+
+Error: mesh &#39;&lt;Articulation&gt;_&lt;mesh&gt;&#39; not found in geom &lt;N&gt;
+Element name &#39;&lt;Articulation&gt;_Geom_Mesh&lt;X&gt;&#39;, id &lt;N&gt;
+</code></pre></div>
+- 日志随后出现 <code>Skipping RunMujocoAsync: m_model or m_data is invalid.</code>，物理循环不启动，机器人不动；
+- 对<strong>所有带 <code>&lt;geom type="mesh"&gt;</code> 的模型</strong>成立；报错里的 mesh 名带 articulation 实例前缀（<code>&lt;Articulation&gt;_</code>），说明是在编译共享 mjModel 时找不到该 articulation 注册的网格资产。</p>
+<hr />
+<h2 id="2">2. 问题日志</h2>
+<div class="highlight"><pre><span></span><code>LogURLab: [Setup] &#39;&lt;Articulation&gt;&#39; actuators: total=&lt;N&gt;, defaults=&lt;D&gt;, registered=&lt;R&gt;
+LogURLab: [mjs_attach] &#39;&lt;Articulation&gt;&#39; — Attaching child spec (element=0x...) to world frame with prefix=&#39;&lt;Articulation&gt;_&#39;
+LogURLab: [mjs_attach] &#39;&lt;Articulation&gt;&#39; — SUCCESS (returned 0x...). Prefix=&#39;&lt;Articulation&gt;_&#39;
+LogURLab: Compiling MuJoCo model
+LogURLab: Error: Model compilation failed: Error: mesh &#39;&lt;Articulation&gt;_&lt;mesh&gt;&#39; not found in geom &lt;N&gt;
+Element name &#39;&lt;Articulation&gt;_Geom_Mesh&lt;X&gt;&#39;, id &lt;N&gt;
+LogURLab: Error: Skipping RunMujocoAsync: m_model or m_data is invalid.
+</code></pre></div>
+<p>实际案例（MS-Human-700，场景里先被编译到的模型先报）：</p>
+<div class="highlight"><pre><span></span><code>LogURLab: [Setup] &#39;MS-Human-700_2&#39; actuators: total=701, defaults=1, registered=700
+LogURLab: Compiling MuJoCo model
+LogURLab: Error: Model compilation failed: Error: mesh &#39;MS-Human-700_2_r_pelvis&#39; not found in geom 1
+LogURLab: Error: Skipping RunMujocoAsync: m_model or m_data is invalid.
+</code></pre></div>
+<hr />
+<h2 id="3">3. 根因分析</h2>
+<h3 id="31">3.1 调用链</h3>
+<p>完整调用链如下。<strong>行号基于当前 hutb <code>hdd4</code> 工作区</strong>（submit 仓库可能因未提交改动而偏移，找函数名即可，行号仅用于快速定位）：</p>
+<div class="highlight"><pre><span></span><code>点击 Play / 手动 CompileModel()
+└─ AAMjManager::BeginPlay()                                          // AMjManager.cpp:87
+     └─ Compile()                                                    // 定义 AMjManager.cpp:70，PIE 时在 AMjManager.cpp:137 调用
+          └─ UMjPhysicsEngine::Compile()                             // MjPhysicsEngine.cpp:207
+               ├─ PreCompile()                                       // MjPhysicsEngine.cpp:146
+               │    遍历关卡所有 Actor，按类型进入三个并列分支：
+               │    ├─ UMjQuickConvertComponent::Setup(spec, vfs)    // 调用 MjPhysicsEngine.cpp:165；实现 MjQuickConvertComponent.cpp:132
+               │    │    └─ 内部同样 new FMujocoSpecWrapper → PrepareMeshForMuJoCo()
+               │    ├─ AMjArticulation::Setup(spec, vfs)             // 调用 MjPhysicsEngine.cpp:170；实现 MjArticulation.cpp:242
+               │    │    ├─ 根 body：UMjBody::Setup(nullptr, nullptr, m_wrapper)
+               │    │    │        // 调用 MjArticulation.cpp:362；实现 MjBody.cpp:95
+               │    │    │    └─ 遍历 body 的直接子组件：
+               │    │    │         ├─ [mesh geom] Wrapper-&gt;PrepareMeshForMuJoCo(SMC, ...)   // MjBody.cpp:183
+               │    │    │         └─ SpecElem-&gt;RegisterToSpec(*Wrapper, BodyToAttachTo)    // MjBody.cpp:195 / MjBody.cpp:200
+               │    │    │              └─ UMjGeom::RegisterToSpec()                         // MjGeom.cpp:533
+               │    │    │                   ├─ 再次 PrepareMeshForMuJoCo()                  // MjGeom.cpp:613（hull 回退 MjGeom.cpp:593）
+               │    │    │                   └─ ExportTo() → geom-&gt;meshname = ...            // MjGeom.cpp:244，写 meshname 在 MjGeom.cpp:277
+               │    │    ├─ 根 frame：UMjFrame::Setup(...)          // MjArticulation.cpp:369；实现 MjFrame.cpp:42
+               │    │    │    └─ 子组件接口注册                     // MjFrame.cpp:87
+               │    │    └─ worldbody 直属子组件（floor、worldbody 级 site 等）：
+               │    │         SpecElem-&gt;RegisterToSpec(*Wrapper, ChildWorld)                 // MjArticulation.cpp:387
+               │    └─ AMjHeightfieldActor::Setup(spec, vfs)         // 调用 MjPhysicsEngine.cpp:175；实现 AMjHeightfieldActor.cpp:215
+               ├─ mj_compile(m_spec, &amp;m_vfs)                        // MjPhysicsEngine.cpp:213
+               │    └─ 检查每个 geom 的 meshname 是否存在于 mesh 资产表 → 缺失则报 &quot;mesh &#39;...&#39; not found&quot;
+               └─ PostCompile()                                      // 调用 MjPhysicsEngine.cpp:304；实现 MjPhysicsEngine.cpp:181
+                    ├─ 各 articulation 的 PostSetup(model, data)     // 调用 MjPhysicsEngine.cpp:202；实现 MjArticulation.cpp:563
+                    └─ 只有编译成功才会走到这里（所以修复前也没有 Auto-created UMjPDController 日志）
+</code></pre></div>
+<p>两个容易找不到的点：</p>
+<ol>
+<li><strong>机器人身体上的 geom 不是直接从 <code>AMjArticulation::Setup()</code> 注册的</strong>——中间隔着 <code>UMjBody::Setup()</code>（<code>MjBody.cpp:95</code>），再由它对子组件做接口调用（<code>MjBody.cpp:195 / MjBody.cpp:200</code>）；</li>
+<li><code>SpecElem</code> 是 <code>IMjSpecElement*</code> 接口指针，按组件实际类型分发：是 <code>UMjGeom</code> 才进入 <code>UMjGeom::RegisterToSpec()</code>（<code>MjGeom.cpp:533</code>）。所以代码里搜不到“<code>AMjArticulation::Setup</code> 里直接调用 <code>UMjGeom::RegisterToSpec</code>”，它来自 <code>UMjBody::Setup</code> 里的 <code>SpecElem-&gt;RegisterToSpec(...)</code>。</li>
+</ol>
+<h4 id="specelem-registertospec-umjgeomregistertospec"><code>SpecElem-&gt;RegisterToSpec</code> 是怎么调到 <code>UMjGeom::RegisterToSpec</code> 的</h4>
+<p>这是 <strong>Unreal 接口（UINTERFACE）+ C++ 虚函数</strong>分发，不是直接调用：</p>
+<p>1）接口声明（<code>MjSpecElement.h:35</code> 起，纯虚函数在 <code>:60</code>）：</p>
+<div class="highlight"><pre><span></span><code><span class="n">UINTERFACE</span><span class="p">(</span><span class="n">MinimalAPI</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">UMjSpecElement</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">UInterface</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">GENERATED_BODY</span><span class="p">()</span><span class="w"> </span><span class="p">};</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">URLAB_API</span><span class="w"> </span><span class="n">IMjSpecElement</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">GENERATED_BODY</span><span class="p">()</span>
+<span class="k">public</span><span class="o">:</span>
+<span class="w">    </span><span class="c1">// 纯虚函数，具体实现由各个组件类提供</span>
+<span class="w">    </span><span class="k">virtual</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">RegisterToSpec</span><span class="p">(</span><span class="n">FMujocoSpecWrapper</span><span class="o">&amp;</span><span class="w"> </span><span class="n">Wrapper</span><span class="p">,</span><span class="w"> </span><span class="n">mjsBody</span><span class="o">*</span><span class="w"> </span><span class="n">ParentBody</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">nullptr</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">};</span>
+</code></pre></div>
+<p>2）调用点（<code>MjBody.cpp</code>）：</p>
+<div class="highlight"><pre><span></span><code><span class="n">IMjSpecElement</span><span class="o">*</span><span class="w"> </span><span class="n">SpecElem</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Cast</span><span class="o">&lt;</span><span class="n">IMjSpecElement</span><span class="o">&gt;</span><span class="p">(</span><span class="n">CurrentComponent</span><span class="p">);</span><span class="w">   </span><span class="c1">// MjBody.cpp:169 取接口指针</span>
+<span class="p">...</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">UMjComponent</span><span class="o">*</span><span class="w"> </span><span class="n">MjComp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Cast</span><span class="o">&lt;</span><span class="n">UMjComponent</span><span class="o">&gt;</span><span class="p">(</span><span class="n">CurrentComponent</span><span class="p">))</span><span class="w">     </span><span class="c1">// MjBody.cpp:190</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">MjComp</span><span class="o">-&gt;</span><span class="n">bIsDefault</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">SpecElem</span><span class="o">-&gt;</span><span class="n">RegisterToSpec</span><span class="p">(</span><span class="o">*</span><span class="n">Wrapper</span><span class="p">,</span><span class="w"> </span><span class="n">BodyToAttachTo</span><span class="p">);</span><span class="w">          </span><span class="c1">// MjBody.cpp:195  geom 走这里</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+<span class="k">else</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">SpecElem</span><span class="o">-&gt;</span><span class="n">RegisterToSpec</span><span class="p">(</span><span class="o">*</span><span class="n">Wrapper</span><span class="p">,</span><span class="w"> </span><span class="n">BodyToAttachTo</span><span class="p">);</span><span class="w">              </span><span class="c1">// MjBody.cpp:200  非 UMjComponent 的接口实现</span>
+<span class="p">}</span>
+</code></pre></div>
+<p><code>SpecElem</code> 的动态类型是 <code>UMjGeom</code>，<code>SpecElem-&gt;RegisterToSpec(...)</code> 通过接口虚表命中 <code>UMjGeom::RegisterToSpec</code>（<code>MjGeom.cpp:533</code>）；如果子组件是 <code>UMjSite</code>、<code>UMjJoint</code> 等，就进入各自的实现。</p>
+<p>3）怎么判断一个函数是不是虚函数：</p>
+<p>看声明里的几个记号：</p>
+<table>
+<thead>
+<tr>
+<th>记号</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>virtual</code></td>
+<td>是虚函数；通过基类/接口指针调用会分派到派生类实现（vtable）</td>
+</tr>
+<tr>
+<td><code>= 0</code></td>
+<td>纯虚函数：接口不提供实现，派生类必须实现</td>
+</tr>
+<tr>
+<td><code>override</code></td>
+<td>派生类声明“覆盖了基类虚函数”，编译器会校验签名</td>
+</tr>
+<tr>
+<td><code>final</code></td>
+<td>覆盖到此为止，之后的派生类不能再覆盖</td>
+</tr>
+</tbody>
+</table>
+<p>对照本节的例子：</p>
+<ul>
+<li><code>IMjSpecElement::RegisterToSpec(...) = 0</code>（<code>MjSpecElement.h:60</code>）——纯虚，接口只声明；</li>
+<li><code>UMjComponent::RegisterToSpec(...) override</code>（<code>MjComponent.h:65</code>）——实现接口；</li>
+<li><code>UMjGeom::RegisterToSpec(...) override</code>（<code>MjGeom.h:367</code>，实现 <code>MjGeom.cpp:533</code>）——覆盖。</li>
+</ul>
+<p>在 IDE / 命令行里确认：</p>
+<ul>
+<li>在函数名上“转到定义”，看声明里有没有 <code>virtual</code> / <code>= 0</code>；</li>
+<li>想看谁实现了它：用“转到实现 / 查找所有引用”，或</li>
+</ul>
+<div class="highlight"><pre><span></span><code>grep<span class="w"> </span>-rn<span class="w"> </span><span class="s1">&#39;RegisterToSpec&#39;</span><span class="w"> </span>Source/URLab/Public<span class="w"> </span>Source/URLab/Private<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">&#39;virtual|override|= 0&#39;</span>
+</code></pre></div>
+<p>导入阶段只创建资产、不生成 mjModel，因此不会报错：</p>
+<div class="highlight"><pre><span></span><code>.xml 拖入 Content Browser
+  └─ UMujocoImportFactory::FactoryCreateFile                            // MujocoImportFactory.cpp:66
+       └─ UMujocoGenerationAction::GenerateForBlueprint                 // MujocoGenerationAction.cpp:83
+            创建 AMjArticulation 蓝图 + SCS 组件 + Viz_* 网格组件
+</code></pre></div>
+<hr />
+<h2 id="4">4. 解决方案</h2>
+<h3 id="41">4.1 核心修复：删除死守卫</h3>
+<p>文件：<code>Source/URLab/Private/MuJoCo/Core/Spec/MjSpecWrapper.cpp</code>（<code>FMujocoSpecWrapper::PrepareMeshForMuJoCo</code>）</p>
+<div class="highlight"><pre><span></span><code><span class="w"> </span>    UStaticMesh* Mesh = SMC-&gt;GetStaticMesh();
+<span class="gd">-    UBodySetup* BodySetup = nullptr; // Mesh-&gt;GetBodySetup();</span>
+<span class="gd">-    // if (!BodySetup || BodySetup-&gt;TriMeshGeometries.Num() == 0) return ResultNames;</span>
+<span class="gd">-    if (!BodySetup) return ResultNames;</span>
+
+<span class="w"> </span>    // 三角形数据在下方通过 UStaticMesh::GetPhysicsTriMeshData() 提取，
+<span class="w"> </span>    // 不再依赖 UBodySetup 的物理后端相关成员（UE4.26/PhysX 没有 TriMeshGeometries）。
+<span class="w"> </span>    FString MeshType = bComplexMeshRequired ? &quot;Complex&quot; : &quot;Simple&quot;;
+</code></pre></div>
+<p>即只保留 <code>UStaticMesh* Mesh = SMC-&gt;GetStaticMesh();</code>，让下面的导出路径可达。</p>
+<h3 id="42-getphysicstrimeshdata">4.2 <code>GetPhysicsTriMeshData</code> 这一段在做什么</h3>
+<p>修复后的导出路径里有一段关键检查（<code>MjSpecWrapper.cpp:274</code> 起）：</p>
+<div class="highlight"><pre><span></span><code><span class="n">FTriMeshCollisionData</span><span class="w"> </span><span class="n">CollisionData</span><span class="p">;</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">Mesh</span><span class="o">-&gt;</span><span class="n">GetPhysicsTriMeshData</span><span class="p">(</span><span class="o">&amp;</span><span class="n">CollisionData</span><span class="p">,</span><span class="w"> </span><span class="cm">/*bInUseAllTriData=*/</span><span class="nb">true</span><span class="p">)</span><span class="w"> </span><span class="o">||</span>
+<span class="w">    </span><span class="n">CollisionData</span><span class="p">.</span><span class="n">Vertices</span><span class="p">.</span><span class="n">Num</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">CollisionData</span><span class="p">.</span><span class="n">Indices</span><span class="p">.</span><span class="n">Num</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">UE_LOG</span><span class="p">(</span><span class="n">LogURLabWrapper</span><span class="p">,</span><span class="w"> </span><span class="n">Warning</span><span class="p">,</span>
+<span class="w">        </span><span class="n">TEXT</span><span class="p">(</span><span class="s">&quot;PrepareMeshForMuJoCo: &#39;%s&#39; has no triangle data (no render LOD or collision sections).&quot;</span><span class="p">),</span><span class="w"> </span><span class="o">*</span><span class="n">AssetName</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">ResultNames</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>作用：从 <code>UStaticMesh</code> 资产里取出<strong>顶点 + 面索引</strong>，供后面写成 OBJ、注册成 MuJoCo 的 <code>&lt;mesh&gt;</code> 资产。</p>
+<table>
+<thead>
+<tr>
+<th>条件</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>接口返回 <code>false</code></td>
+<td>拿不到三角形数据</td>
+</tr>
+<tr>
+<td><code>Vertices.Num() == 0</code></td>
+<td>没有顶点</td>
+</tr>
+<tr>
+<td><code>Indices.Num() == 0</code></td>
+<td>没有面</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>bInUseAllTriData = true</code>：使用 LOD0 的全部三角形（不按碰撞设置筛选）；UE4.26 在没有编辑器数据时也会强制等价于 true。</li>
+<li>失败后日志会出现 <code>has no triangle data ...</code>，此时应检查对应的 <code>UStaticMesh</code> 资产（重新导入、确认有渲染 LOD/CPU Access），而不是继续查控制器或物理代码。</li>
+</ul>
+<p>成功后紧接着：顶点转换（UE 厘米 → 米、Y 取反、索引反转）→ 写 <code>Simple_&lt;AssetName&gt;.obj</code> → <code>AddMeshAsset</code>（定义在 <code>MjSpecWrapper.cpp:96</code>，调用在 <code>:301</code>）→ <code>mjs_addMesh</code> + <code>mj_addFileVFS</code>。</p>
+<hr />
+<h2 id="_1">总结</h2>
+<p>逻辑上导入成功，但真正生成 mjModel 时用到的网格资产从来没被注册。原因就是 <code>PrepareMeshForMuJoCo</code> 里的 <code>BodySetup = nullptr; if (!BodySetup) return;</code>——编译期恒真，整个网格导出函数被优化为空，<code>mjs_addMesh</code> 一次都没调用；<code>mj_compile</code> 检查 geom 的 meshname 时自然找不到。删掉这三行旧守卫并重新编译，这类含 mesh 的模型即可正常编译。</p>
+              
+            </div>
+          </div><footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+      <p>OpenHUTB 版权所有 &copy; 2026</p>
+  </div>
+
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/OpenHUTB/mujoco_plugin" style="color: #fcfcfc">OpenHUTB</a>
+        </span>
+    
+    
+    
+  </span>
+</div>
+    <script src="../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../..";</script>
+    <script src="../../js/theme_extra.js"></script>
+    <script src="../../js/theme.js"></script>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/raphael/2.2.7/raphael.min.js"></script>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/underscore.js/1.8.3/underscore-min.js"></script>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/js-sequence-diagrams/1.0.6/sequence-diagram-min.js"></script>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/flowchart/1.6.5/flowchart.min.js"></script>
+      <script src="../../js/umlconvert.js"></script>
+      <script src="../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>
