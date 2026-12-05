@@ -163,6 +163,8 @@ PythonPath=C:/Users/you/miniconda3/envs/myenv/python.exe
 
 [MuJoCo 编译报错：mesh '...' not found in geom（UE4.26）](./mujoco_mesh_not_found_in_geom.md)
 
+[MJCF 导入的 G1 出生瘫地：自动创建 UMjPDController（UE4.26）](./mujoco_g1_no_pd_auto_create.md)
+
 ## 导入后
 
 导入的关节是一个普通的虚幻引擎参与者。您可以重新排列组件、添加传感器或摄像机、覆盖属性，或将其保存为可重用的蓝图。XML 仅在导入期间读取——之后，虚幻引擎组件才是最终的数据源。
