@@ -114,6 +114,9 @@ class UnderwaterSimulation:
         drag_coeff = self.config.get("ocean_drag_coeff", 10.0)
 
         for i in range(steps):
+            # 0. 清空上一步的外力（拖曳力是叠加注入的，不清空会逐步累积）
+            data.xfrc_applied[body_id] = 0.0
+
             # 1. 浮力
             if apply_buoyancy and density > 0:
                 data.xfrc_applied[body_id, 2] = buoyancy_force
@@ -141,7 +144,6 @@ class UnderwaterSimulation:
 
         density = self.config["fluid_density"]
         viscosity = self.config["fluid_viscosity"]
-        buoyancy_force = density * self.g * self.volume
 
         scenarios = {
             "纵向平移 (端面迎水，阻力小)": {"force": [0, 0, 500, 0, 0, 0], "track_axis": 2},
@@ -164,19 +166,24 @@ class UnderwaterSimulation:
             joint_id = model.body_jntadr[body_id]
             qvel_addr = model.jnt_dofadr[joint_id]
 
+            # 抵消整机（含机械臂）重力，使 ROV 保持中性浮力：
+            # 撤销脉冲后只剩流体阻尼，速度衰减曲线不受净浮力或重力的干扰
+            weight_force = np.array([0.0, 0.0, -model.opt.gravity[2] * model.body_subtreemass[body_id]])
+
             log_t, log_v = [], []
             steps = int(3.0 / model.opt.timestep)
             dt = model.opt.timestep
             drag_coeff = self.config.get("ocean_drag_coeff", 10.0)
 
             for i in range(steps):
-                data.xfrc_applied[body_id, 2] = buoyancy_force
-                
+                # 每一步重新设置外力：重力补偿 + 前 0.1 s 叠加脉冲。
+                # xfrc_applied 的力作用在 ROV 本体质心，而补偿力应作用在整机质心，
+                # 因此补上力偏移产生的力矩，避免机械臂重量带来摆动
+                lever = data.subtree_com[body_id] - data.xipos[body_id]
+                data.xfrc_applied[body_id, :3] = weight_force
+                data.xfrc_applied[body_id, 3:] = np.cross(lever, weight_force)
                 if data.time < 0.1:
-                    data.xfrc_applied[body_id] = np.array(config["force"])
-                else:
-                    data.xfrc_applied[body_id][:2] = 0.0
-                    data.xfrc_applied[body_id][3:] = 0.0
+                    data.xfrc_applied[body_id] += config["force"]
 
                 # 洋流拖曳力
                 if self.ocean_current:
@@ -207,6 +214,9 @@ class UnderwaterSimulation:
         body_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "rov")
         joint_id = model.body_jntadr[body_id]
         qpos_addr = model.jnt_qposadr[joint_id]
+
+        # 每次测试从干净的控制器状态开始，不继承上一次测试的积分项
+        self.depth_controller.reset()
         
         buoyancy_force = model.opt.density * self.g * self.volume
         dt = model.opt.timestep
@@ -218,6 +228,9 @@ class UnderwaterSimulation:
         for i in range(steps):
             current_z = data.qpos[qpos_addr + 2]
             
+            # 0. 清空上一步的外力（拖曳力是叠加注入的，不清空会逐步累积）
+            data.xfrc_applied[body_id] = 0.0
+
             # 1. 叠加环境浮力
             data.xfrc_applied[body_id, 2] = buoyancy_force
             
@@ -227,7 +240,7 @@ class UnderwaterSimulation:
                 robot_x, robot_y, robot_z = data.sensor("pos").data[:3]
                 v_current = self.ocean_current.get_velocity(robot_x, robot_y, robot_z, dt)
                 apply_current_drag(data, body_id, v_current, drag_coeff)
-                v_current_z = v_current[2]  # Z 分量用于前馈
+                v_current_z = -v_current[2]  # 前馈约定向下为正，MuJoCo 的 Z 轴向上
                 
             # 3. PID 闭环控制力（带洋流前馈补偿）
             thrust_z = self.depth_controller.compute(
@@ -293,8 +306,7 @@ class UnderwaterSimulation:
         qpos_addr_active = model_active.jnt_qposadr[joint_id_active]
         target_depth = -1.5 
         
-        self.depth_controller.integral_error = 0.0
-        self.depth_controller.prev_error = 0.0
+        self.depth_controller.reset()
 
         def active_control_callback(m, d):
             d.xfrc_applied[body_id_active, 2] = buoyancy_force
@@ -305,7 +317,7 @@ class UnderwaterSimulation:
                 vx, vy, vz = d.sensor("pos").data[:3]
                 v_cur = self.ocean_current.get_velocity(vx, vy, vz, m.opt.timestep)
                 apply_current_drag(d, body_id_active, v_cur, drag_coeff)
-                v_current_z = v_cur[2]
+                v_current_z = -v_cur[2]  # 前馈约定向下为正，MuJoCo 的 Z 轴向上
             
             thrust_z = self.depth_controller.compute(
                 target_depth, current_z, m.opt.timestep, current_velocity=v_current_z)
@@ -397,6 +409,7 @@ if __name__ == "__main__":
                 log_oc_t.append(data.time)
                 log_oc_v.append(np.linalg.norm(v_cur))
                 
+                data.xfrc_applied[body_id] = 0.0  # 清空上一步的外力，避免拖曳力累积
                 data.xfrc_applied[body_id, 2] = buoyancy_force
                 apply_current_drag(data, body_id, v_cur, 10.0)
                 _mujoco.mj_step(model, data)
