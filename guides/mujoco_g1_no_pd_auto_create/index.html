@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <link rel="shortcut icon" href="../../img/favicon.ico" />
+    <title>MJCF 导入的 G1 出生瘫地：自动创建 UMjPDController（UE4.26） - Mujoco 插件</title>
+    <link rel="stylesheet" href="../../css/theme.css" />
+    <link rel="stylesheet" href="../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "MJCF \u5bfc\u5165\u7684 G1 \u51fa\u751f\u762b\u5730\uff1a\u81ea\u52a8\u521b\u5efa UMjPDController\uff08UE4.26\uff09";
+        var mkdocs_page_input_path = "guides/mujoco_g1_no_pd_auto_create.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../.." class="icon icon-home"> Mujoco 插件
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+      <input type="text" name="q" placeholder="搜索文档" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../paper/">介绍</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../getting_started/">入门</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../features/">特性</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../mujoco_import/">MJCF 导入</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../dev/URLabEditor/">URLab 编辑器</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../geometry_authoring/">几何体与碰撞</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../controller_framework/">控制器框架</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../debug_visualization/">调试可视化</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../perturbation/">交互式扰动</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../possession_twist/">持有和扭转控制</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../blueprint_reference/">使用蓝图编写脚本</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../zmq_networking/">ZMQ 网络与 ROS 2</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../policy_bridge/">URLab 桥接</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../mjcf_schema_coverage/">MJCF 模式覆盖率</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../architecture/">架构</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../introduction/">引擎插件开发入门</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../ms/human_700/">肌肉骨骼人</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../humanoid/g1/">人形机器人</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../underwater/">水下机器人</a>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../..">Mujoco 插件</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../.." class="icon icon-home" aria-label="Docs"></a></li>
+      <li class="breadcrumb-item active">MJCF 导入的 G1 出生瘫地：自动创建 UMjPDController（UE4.26）</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/OpenHUTB/mujoco_plugin/edit/main/docs/guides/mujoco_g1_no_pd_auto_create.md"> 编辑页面</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="mjcf-g1-umjpdcontrollerue426">MJCF 导入的 G1 出生瘫地：自动创建 UMjPDController（UE4.26）</h1>
+<p>本文记录在 <strong>UE4.26 + CarlaUE4</strong> 中，把 G1（29 自由度，<code>&lt;motor&gt;</code> 关节执行器）的 MJCF 导入为蓝图后，PIE 运行时机器人<strong>出生即瘫地</strong>、通过 ZMQ 发送位置目标也站不起来的问题：现象、完整日志、根因分析与修复方案。</p>
+<blockquote>
+<p>插件：UnrealRoboticsLab / URLab（<code>hutb/Unreal/CarlaUE4/Plugins/UnrealRoboticsLab</code>）
+模型：<code>URLab_Bridge/RoboJuDo/assets/robots/g1/g1_29dof_rev_1_0.xml</code>（29 个 <code>&lt;motor&gt;</code>，joint 传动）</p>
+</blockquote>
+<hr />
+<h2 id="1">1. 现象</h2>
+<ul>
+<li>从 MJCF 导入 G1 后，生成的机器人蓝图里只有 <code>MjBody</code>、<code>MjGeom</code>、<code>MjJoint</code>、<code>MjActuator</code> 等组件，<strong>没有 <code>UMjPDController</code></strong>；</li>
+<li>把蓝图拖进关卡、PIE 运行后，机器人立刻瘫地，基座高度从约 0.79 m 掉到约 0.1~0.3 m；</li>
+<li>日志里能看到 <code>PostSetup</code>、<code>29 actuators</code> 等正常信息，但<strong>没有 <code>Bound controller</code> 这一行</strong>；</li>
+<li>如果客户端发送 <code>set_gains</code>，只会收到一条 warning：<code>has no UMjPDController — set_gains ignored</code>；</li>
+<li>修复后日志出现 <code>Auto-created UMjPDController</code>、<code>Seeded 29 position targets from qpos0</code>；</li>
+<li>但 <strong>默认增益 <code>Kp=100 / Kv=5</code> 对 G1 仍然偏软</strong>，会慢慢瘫下去；客户端发送 <code>set_gains</code>（例如 <code>Kp=300 / Kv=5</code>）后机器人稳定站立。</li>
+</ul>
+<hr />
+<h2 id="2">2. 问题日志</h2>
+<h3 id="21-pd">2.1 修复前：PD 没有被创建</h3>
+<div class="highlight"><pre><span></span><code>LogURLab: [Setup] &#39;g1_29dof_rev_1_2&#39; actuators: total=29, defaults=0, registered=29
+LogURLab: [mjs_attach] &#39;g1_29dof_rev_1_2&#39; — Attaching child spec (element=0x...) to world frame with prefix=&#39;g1_29dof_rev_1_2_&#39;
+LogURLab: [mjs_attach] &#39;g1_29dof_rev_1_2&#39; — SUCCESS (returned 0x...). Prefix=&#39;g1_29dof_rev_1_2_&#39;
+LogURLab: AMjArticulation::PostSetup - Found 198 runtime MjComponents for articulation &#39;g1_29dof_rev_1_2&#39;
+LogURLab: AMjArticulation::PostSetup - g1_29dof_rev_1_2 maps (using prefix &#39;g1_29dof_rev_1_2_&#39;): 29 actuators, 30 joints, 4 sensors, 30 bodies, 0 tendons
+
+（这里没有 &quot;Bound controller &#39;MjPDController&#39; ...&quot;）
+</code></pre></div>
+<p>ZMQ 客户端发 <code>set_gains</code> 时：</p>
+<div class="highlight"><pre><span></span><code>LogURLabNet: Warning: ZmqControl: &#39;g1_29dof_rev_1_2&#39; has no UMjPDController — set_gains ignored; control values use the articulation&#39;s direct ctrl path.
+</code></pre></div>
+<h3 id="22">2.2 修复后：自动创建并绑定</h3>
+<div class="highlight"><pre><span></span><code>LogURLab: AMjArticulation::PostSetup - Auto-created UMjPDController on &#39;g1_29dof_rev_1_2&#39; for 29 torque actuators
+LogURLab: [PDController] Bound 29 actuators with Kp[0]=100.00, Kv[0]=5.00, TorqueLimit[0]=88.0
+LogURLab: [PDController] Seeded 29 position targets from qpos0
+LogURLab: AMjArticulation::PostSetup - Bound controller &#39;MjPDController&#39; with 29 actuators
+</code></pre></div>
+<h3 id="23-g1">2.3 默认增益仍然不够（G1 需要客户端调参）</h3>
+<p>修复后 PD 已经在算力矩，但用默认 <code>Kp=100 / Kv=5</code> 时 G1 仍然会慢慢瘫下去。实测基座高度：</p>
+<div class="highlight"><pre><span></span><code>默认增益 Kp=100，PIE 一段时间后：base_z ≈ 0.29 m（已瘫）
+客户端 set_gains Kp=300 / Kv=5：base_z = 0.990 ~ 0.991 m，持续 100 秒以上稳定
+</code></pre></div>
+<p>客户端日志：</p>
+<div class="highlight"><pre><span></span><code>LogURLabNet: ZmqControl: Set PD gains on &#39;g1_29dof_rev_1_2&#39; — matched 29/29 joints
+</code></pre></div>
+<hr />
+<h2 id="3">3. 根因分析</h2>
+<h3 id="31">3.1 调用链</h3>
+<p>完整调用链如下。<strong>行号基于当前 hutb <code>hdd4</code> 工作区</strong>（submit 仓库可能因未提交改动而偏移，找函数名即可，行号仅用于快速定位）：</p>
+<div class="highlight"><pre><span></span><code>MJCF 导入
+└─ UMujocoImportFactory::FactoryCreateFile                        // MujocoImportFactory.cpp:66
+     └─ UMujocoGenerationAction::GenerateForBlueprint             // MujocoGenerationAction.cpp:83
+          └─ MujocoXmlParser 解析 &lt;actuator&gt;，创建 UMjActuator 组件 // MujocoXmlParser.cpp:893-906
+               注：这里只创建组件，不创建任何控制器
+
+PIE / BeginPlay（游戏线程，同步执行）
+└─ AAMjManager::BeginPlay()                                       // AMjManager.cpp:87
+     ├─ Compile()                                                 // 定义 AMjManager.cpp:70，PIE 时在 :137 调用
+     │    └─ UMjPhysicsEngine::Compile()                          // MjPhysicsEngine.cpp:207
+     │         ├─ PreCompile()                                    // MjPhysicsEngine.cpp:146
+     │         │    └─ AMjArticulation::Setup(spec, vfs)          // 调用 MjPhysicsEngine.cpp:170；实现 MjArticulation.cpp:242
+     │         │         └─ 各组件 RegisterToSpec → 生成 mjsBody/mjsGeom/mjsActuator
+     │         ├─ mj_compile(m_spec, &amp;m_vfs)                      // MjPhysicsEngine.cpp:216
+     │         ├─ PostCompile()                                   // 调用 MjPhysicsEngine.cpp:307；实现 :181
+     │         │    └─ articulation-&gt;PostSetup(model, data)       // 调用 MjPhysicsEngine.cpp:202；实现 MjArticulation.cpp:563
+     │         │         ├─ CachedController = FindComponentByClass&lt;UMjArticulationController&gt;()  // :637
+     │         │         ├─ 没有控制器 → CreateAutoPDController()  // :660 / 实现 :723
+     │         │         │    └─ HasOnlyTorqueJointActuators()    // :682
+     │         │         ├─ Bind(m_model, m_data, ActuatorIdMap)  // :665 → MjPDController.cpp:105
+     │         │         └─ SeedTargetsFromInitialPose(m_model)   // :673 → MjPDController.cpp:141
+     │         └─ mj_step / mj_resetData / mj_forward（预热一步）   // Compile 末尾
+     │
+     └─ RunMujocoAsync()                                          // AMjManager.cpp:174
+          └─ Async(EAsyncExecution::Thread, ...)                  // MjPhysicsEngine.cpp:337
+               │  ——— 从这里开始进入独立的物理线程 ———
+               └─ while (true) 物理循环                           // MjPhysicsEngine.cpp:345
+                    ├─ PreStepCallbacks（ZMQ 在这里收消息、更新目标） // :386-389
+                    ├─ Art-&gt;ApplyControls()                       // :391-394，实际调用 :393
+                    │    └─ AMjArticulation::ApplyControls()      // MjArticulation.cpp:758
+                    │         ├─ 有控制器 → CachedController-&gt;ComputeAndApply(...)  // :806-808
+                    │         │    └─ MjPDController.cpp:160 → d-&gt;ctrl             // :204-206
+                    │         └─ 没有控制器 → 直接写 d-&gt;ctrl       // :812-821（原 bug 路径）
+                    ├─ mj_step()                                  // :396-402
+                    └─ PostStepCallbacks（传感器广播）              // :404-407
+</code></pre></div>
+<h4 id="_1">关键点：为什么导入的蓝图里没有控制器</h4>
+<p><code>MujocoXmlParser</code> 只负责把 MJCF 的 body/geom/joint/actuator 转成蓝图组件，<strong>从不创建 <code>UMjPDController</code></strong>。控制器是运行时由 <code>AMjArticulation::PostSetup</code> 补出来的——它发生在 <code>AAMjManager::BeginPlay → Compile → PostCompile</code> 之后，可以理解为“关节体出生时”。</p>
+<hr />
+<h2 id="4">4. 解决方案</h2>
+<h3 id="41-postsetup">4.1 核心修复：PostSetup 自动创建并绑定</h3>
+<p>文件：<code>Source/URLab/Private/MuJoCo/Core/MjArticulation.cpp</code>（<code>AMjArticulation::PostSetup</code>）</p>
+<p>新增属性（<code>MjArticulation.h:144</code>，可在蓝图 Details 里关闭）：</p>
+<div class="highlight"><pre><span></span><code><span class="cm">/** 没有控制器时，是否为力矩型关节自动创建 UMjPDController。 */</span>
+<span class="n">UPROPERTY</span><span class="p">(</span><span class="n">EditAnywhere</span><span class="p">,</span><span class="w"> </span><span class="n">BlueprintReadWrite</span><span class="p">,</span><span class="w"> </span><span class="n">Category</span><span class="o">=</span><span class="s">&quot;MuJoCo|Controllers&quot;</span><span class="p">)</span>
+<span class="kt">bool</span><span class="w"> </span><span class="n">bAutoCreatePDController</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">true</span><span class="p">;</span>
+</code></pre></div>
+<p><code>PostSetup</code> 中（<code>MjArticulation.cpp:637</code> 起）：</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// 找到手工添加的控制器（PD、直通或用户自定义）</span>
+<span class="n">CachedController</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">FindComponentByClass</span><span class="o">&lt;</span><span class="n">UMjArticulationController</span><span class="o">&gt;</span><span class="p">();</span>
+
+<span class="c1">// 自动创建的控制器跟随属性/模型状态：</span>
+<span class="c1">// 属性被关闭、或重新编译后模型不再满足条件时，移除它并恢复直通控制。</span>
+<span class="c1">// 用户手工添加的控制器（bAutoCreated=false）永远不会被移除。</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">UMjPDController</span><span class="o">*</span><span class="w"> </span><span class="n">AutoCtrl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Cast</span><span class="o">&lt;</span><span class="n">UMjPDController</span><span class="o">&gt;</span><span class="p">(</span><span class="n">CachedController</span><span class="p">))</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">AutoCtrl</span><span class="o">-&gt;</span><span class="n">bAutoCreated</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">bAutoCreatePDController</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">!</span><span class="n">HasOnlyTorqueJointActuators</span><span class="p">()))</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">AutoCtrl</span><span class="o">-&gt;</span><span class="n">DestroyComponent</span><span class="p">();</span>
+<span class="w">        </span><span class="n">CachedController</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">nullptr</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// 导入的机器人蓝图默认没有控制器：没有控制器时，</span>
+<span class="c1">// ApplyControls() 会把位置目标直接写进 d-&gt;ctrl；</span>
+<span class="c1">// 对力矩型（motor）执行器而言这等于力矩指令，机器人会立即瘫倒。</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">CachedController</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">bAutoCreatePDController</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">CachedController</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">CreateAutoPDController</span><span class="p">();</span><span class="w">      </span><span class="c1">// :660</span>
+<span class="p">}</span>
+
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">CachedController</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">CachedController</span><span class="o">-&gt;</span><span class="n">Bind</span><span class="p">(</span><span class="n">m_model</span><span class="p">,</span><span class="w"> </span><span class="n">m_data</span><span class="p">,</span><span class="w"> </span><span class="n">ActuatorIdMap</span><span class="p">);</span><span class="w">   </span><span class="c1">// :665</span>
+
+<span class="w">    </span><span class="c1">// 自动控制器第一次绑定后保持出生姿态：</span>
+<span class="w">    </span><span class="c1">// qpos0（MJCF joint ref）可能不是全零</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">UMjPDController</span><span class="o">*</span><span class="w"> </span><span class="n">AutoCtrl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Cast</span><span class="o">&lt;</span><span class="n">UMjPDController</span><span class="o">&gt;</span><span class="p">(</span><span class="n">CachedController</span><span class="p">))</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">AutoCtrl</span><span class="o">-&gt;</span><span class="n">bAutoCreated</span><span class="p">)</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="n">AutoCtrl</span><span class="o">-&gt;</span><span class="n">SeedTargetsFromInitialPose</span><span class="p">(</span><span class="n">m_model</span><span class="p">);</span><span class="w">    </span><span class="c1">// :673</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p><code>CreateAutoPDController()</code>（<code>MjArticulation.cpp:723</code>）：</p>
+<div class="highlight"><pre><span></span><code><span class="n">UMjPDController</span><span class="o">*</span><span class="w"> </span><span class="nf">AMjArticulation::CreateAutoPDController</span><span class="p">()</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">HasOnlyTorqueJointActuators</span><span class="p">())</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Verbose 级别：默认日志看不到，需要 Log LogURLab Verbose</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="k">nullptr</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// RF_Transient：运行时补出来的控制器，不保存进关卡/蓝图</span>
+<span class="w">    </span><span class="n">UMjPDController</span><span class="o">*</span><span class="w"> </span><span class="n">PDCtrl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">NewObject</span><span class="o">&lt;</span><span class="n">UMjPDController</span><span class="o">&gt;</span><span class="p">(</span>
+<span class="w">        </span><span class="k">this</span><span class="p">,</span><span class="w"> </span><span class="n">MakeUniqueObjectName</span><span class="p">(</span><span class="k">this</span><span class="p">,</span><span class="w"> </span><span class="n">UMjPDController</span><span class="o">::</span><span class="n">StaticClass</span><span class="p">(),</span><span class="w"> </span><span class="n">TEXT</span><span class="p">(</span><span class="s">&quot;MjPDController&quot;</span><span class="p">)),</span><span class="w"> </span><span class="n">RF_Transient</span><span class="p">);</span>
+<span class="w">    </span><span class="n">PDCtrl</span><span class="o">-&gt;</span><span class="n">bAutoCreated</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">true</span><span class="p">;</span>
+<span class="w">    </span><span class="n">PDCtrl</span><span class="o">-&gt;</span><span class="n">RegisterComponent</span><span class="p">();</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">PDCtrl</span><span class="o">-&gt;</span><span class="n">IsRegistered</span><span class="p">())</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">UE_LOG</span><span class="p">(</span><span class="n">LogURLab</span><span class="p">,</span><span class="w"> </span><span class="n">Warning</span><span class="p">,</span><span class="w"> </span><span class="n">TEXT</span><span class="p">(</span><span class="s">&quot;Failed to register auto-created UMjPDController on &#39;%s&#39;&quot;</span><span class="p">),</span><span class="w"> </span><span class="o">*</span><span class="n">GetName</span><span class="p">());</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="k">nullptr</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">PDCtrl</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>注册（<code>RegisterComponent</code>）很重要：<code>ZmqControlSubscriber</code> 处理 <code>set_gains</code> 时用的是 <code>FindComponentByClass&lt;UMjPDController&gt;()</code>，未注册的组件找不到。</p>
+<h3 id="42-pd">4.2 控制器内部：力矩上限、播种与 PD 律</h3>
+<p>文件：<code>Source/URLab/Private/MuJoCo/Components/Controllers/MjPDController.cpp</code></p>
+<p><strong>1）按模型推导力矩上限</strong>（<code>ResolveModelTorqueLimit</code>，<code>:43</code>）</p>
+<p>读取优先级：</p>
+<div class="highlight"><pre><span></span><code>jnt_actfrcrange[6*jnt] / [6*jnt+1]        // 关节空间（joint 传动最直接）
+actuator_forcerange * |gear|              // pre-gear 的力 → 关节力矩
+actuator_ctrlrange * |gear * gain|        // ctrl 空间 → 关节力矩
+DefaultTorqueLimit                        // 都没有时兜底
+</code></pre></div>
+<p>只有自动创建的控制器（<code>bAutoCreated=true</code>）采用模型上限；手工添加的控制器保持 <code>DefaultTorqueLimit</code>。</p>
+<p><strong>2）出生姿态播种</strong>（<code>SeedTargetsFromInitialPose</code>，<code>:141</code>）</p>
+<div class="highlight"><pre><span></span><code><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">FActuatorBinding</span><span class="o">&amp;</span><span class="w"> </span><span class="n">B</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Bindings</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">Initial</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">float</span><span class="p">)</span><span class="n">Model</span><span class="o">-&gt;</span><span class="n">qpos0</span><span class="p">[</span><span class="n">B</span><span class="p">.</span><span class="n">QposAddr</span><span class="p">];</span>
+<span class="w">    </span><span class="n">B</span><span class="p">.</span><span class="n">Component</span><span class="o">-&gt;</span><span class="n">SetControl</span><span class="p">(</span><span class="n">Initial</span><span class="p">);</span><span class="w">        </span><span class="c1">// UI 控制源</span>
+<span class="w">    </span><span class="n">B</span><span class="p">.</span><span class="n">Component</span><span class="o">-&gt;</span><span class="n">SetNetworkControl</span><span class="p">(</span><span class="n">Initial</span><span class="p">);</span><span class="w"> </span><span class="c1">// ZMQ 控制源</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>这样 PIE 一开始就不会被拉向“全零目标”，而是保持 MJCF 的出生姿态。</p>
+<p><strong>3）PD 律与 ctrl 换算</strong>（<code>ComputeAndApply</code>，<code>:160</code>）</p>
+<div class="highlight"><pre><span></span><code><span class="kt">float</span><span class="w"> </span><span class="n">Target</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">B</span><span class="p">.</span><span class="n">Component</span><span class="o">-&gt;</span><span class="n">ResolveDesiredControl</span><span class="p">(</span><span class="n">Source</span><span class="p">);</span>
+<span class="c1">// 目标先按 jnt_range 限幅（与 position actuator 的 ctrlrange 行为一致）</span>
+
+<span class="kt">float</span><span class="w"> </span><span class="n">Torque</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">kp</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="n">Target</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">Pos</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">kv</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">Vel</span><span class="p">;</span>
+<span class="n">Torque</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">FMath</span><span class="o">::</span><span class="n">Clamp</span><span class="p">(</span><span class="n">Torque</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="n">limit</span><span class="p">,</span><span class="w"> </span><span class="n">limit</span><span class="p">);</span>
+
+<span class="c1">// MuJoCo: actuator_force = gain * ctrl，joint_force = gear * actuator_force</span>
+<span class="c1">// 所以 ctrl = torque / (gear * gain)</span>
+<span class="k">const</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">CtrlToJointForce</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">m</span><span class="o">-&gt;</span><span class="n">actuator_gear</span><span class="p">[</span><span class="n">id</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">6</span><span class="p">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">Gain</span><span class="p">;</span>
+<span class="n">d</span><span class="o">-&gt;</span><span class="n">ctrl</span><span class="p">[</span><span class="n">id</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Torque</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">CtrlToJointForce</span><span class="p">;</span>
+</code></pre></div>
+<p>Kp/Kv 默认值为 <code>DefaultKp=100</code>、<code>DefaultKv=5</code>（<code>MjPDController.h:65/69</code>），力矩上限默认 <code>DefaultTorqueLimit=200</code>（<code>:73</code>）。</p>
+<p>其中对应参数太小或太大的影响</p>
+<ol>
+<li>Kp：刚度
+太小：关节软，重力一压就下垂，站不住
+合适：误差小，保持出生姿态
+太大：关节过刚，接触/离散时间步下可能振荡，甚至把机器人弹倒</li>
+<li>
+<p>Kv：阻尼
+太小：弹簧没有阻尼，关节会来回晃、弹跳
+合适：运动时刹车，减少过冲
+太大：反应迟钝、过阻尼；极端情况下也可能引入数值不稳定
+Kv 不直接决定“能不能撑住”，但决定“撑住的过程稳不稳”。</p>
+</li>
+<li>
+<p>torque_limit：最大出力
+即使 Kp 很大，PD 算出的力矩也会被限幅：
+太小：比如 limit=10 Nm，但髋关节需要 20 Nm 才能撑住 → 无论 Kp 多大都站不住
+合适：模型允许的 88/139/50 Nm，足够对抗重力
+太大：可能动作过猛、接触不稳定</p>
+</li>
+</ol>
+<h3 id="43-zmqset_gains">4.3 ZMQ：<code>set_gains</code> 不再静默</h3>
+<p>文件：<code>Source/URLab/Private/MuJoCo/Net/ZmqControlSubscriber.cpp</code></p>
+<p>处理 <code>set_gains</code> 时（<code>:298</code> 起）：</p>
+<p>没有 PD 时不再悄悄忽略，而是说明为什么没生效
+<div class="highlight"><pre><span></span><code><span class="n">UMjPDController</span><span class="o">*</span><span class="w"> </span><span class="n">PDCtrl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Art</span><span class="o">-&gt;</span><span class="n">FindComponentByClass</span><span class="o">&lt;</span><span class="n">UMjPDController</span><span class="o">&gt;</span><span class="p">();</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">PDCtrl</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="c1">// 按关节体只提示一次</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">WarnedMissingPDController</span><span class="p">.</span><span class="n">Contains</span><span class="p">(</span><span class="n">Art</span><span class="o">-&gt;</span><span class="n">GetName</span><span class="p">()))</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">WarnedMissingPDController</span><span class="p">.</span><span class="n">Add</span><span class="p">(</span><span class="n">Art</span><span class="o">-&gt;</span><span class="n">GetName</span><span class="p">());</span>
+<span class="w">        </span><span class="n">UE_LOG</span><span class="p">(</span><span class="n">LogURLabNet</span><span class="p">,</span><span class="w"> </span><span class="n">Warning</span><span class="p">,</span>
+<span class="w">            </span><span class="n">TEXT</span><span class="p">(</span><span class="s">&quot;ZmqControl: &#39;%s&#39; has no UMjPDController — set_gains ignored; &quot;</span>
+<span class="w">                 </span><span class="s">&quot;control values use the articulation&#39;s direct ctrl path. ...&quot;</span><span class="p">),</span>
+<span class="w">            </span><span class="o">*</span><span class="n">Art</span><span class="o">-&gt;</span><span class="n">GetName</span><span class="p">());</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">continue</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="p">...</span>
+<span class="n">PDCtrl</span><span class="o">-&gt;</span><span class="n">SetGains</span><span class="p">(</span><span class="n">NewKp</span><span class="p">,</span><span class="w"> </span><span class="n">NewKv</span><span class="p">,</span><span class="w"> </span><span class="n">NewTorqueLimits</span><span class="p">);</span>
+<span class="n">PDCtrl</span><span class="o">-&gt;</span><span class="n">bEnabled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">true</span><span class="p">;</span>
+</code></pre></div></p>
+<h3 id="44-set_gainspy">4.4 <code>set_gains.py</code> 用法</h3>
+<p>文件：<code>URLab_Bridge/scripts/send_gains.py</code></p>
+<p>作用：通过 ZMQ 向指定 articulation 周期发送 <code>set_gains</code>，自动发现关节体前缀，并打印 <code>base_z</code> 便于观察是否站稳。。</p>
+<p><strong>1）基本运行</strong></p>
+<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>hdd4/hutb/Unreal/CarlaUE4/Plugins/UnrealRoboticsLab/URLab_Bridge
+python3<span class="w"> </span>scripts/send_gains.py
+</code></pre></div>
+<p>默认值：<code>--kp 300</code>、<code>--kv 5</code>、<code>--limit 88</code>、<code>--match g1_29dof</code>、<code>--rate 0.25</code>、<code>--duration 0</code>（一直运行到 Ctrl+C）。</p>
+<p><strong>2）常用参数</strong></p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>默认值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--kp</code></td>
+<td>300</td>
+<td>位置增益</td>
+</tr>
+<tr>
+<td><code>--kv</code></td>
+<td>5</td>
+<td>速度增益</td>
+</tr>
+<tr>
+<td><code>--limit</code></td>
+<td>88</td>
+<td>每个关节的力矩上限（Nm）</td>
+</tr>
+<tr>
+<td><code>--match</code></td>
+<td><code>g1_29dof</code></td>
+<td>用来选择 articulation 前缀的子串</td>
+</tr>
+<tr>
+<td><code>--xml</code></td>
+<td>自带 G1 模型</td>
+<td>从 MJCF 的 <code>&lt;actuator joint=...&gt;</code> 读取关节名</td>
+</tr>
+<tr>
+<td><code>--joints</code></td>
+<td>空</td>
+<td>逗号分隔的关节名；覆盖 <code>--xml</code></td>
+</tr>
+<tr>
+<td><code>--duration</code></td>
+<td>0</td>
+<td>运行秒数；0 表示一直运行</td>
+</tr>
+<tr>
+<td><code>--rate</code></td>
+<td>0.25</td>
+<td>两次 <code>set_gains</code> 之间的间隔（秒）</td>
+</tr>
+<tr>
+<td><code>--state-endpoint</code></td>
+<td><code>tcp://127.0.0.1:5555</code></td>
+<td>状态流地址</td>
+</tr>
+<tr>
+<td><code>--control-endpoint</code></td>
+<td><code>tcp://127.0.0.1:5556</code></td>
+<td>控制地址</td>
+</tr>
+</tbody>
+</table>
+<p><strong>3）常用命令</strong></p>
+<div class="highlight"><pre><span></span><code><span class="c1"># 默认 G1 增益</span>
+python3<span class="w"> </span>scripts/send_gains.py
+
+<span class="c1"># 复现默认 Kp=100 的瘫地现象</span>
+python3<span class="w"> </span>scripts/send_gains.py<span class="w"> </span>--kp<span class="w"> </span><span class="m">100</span><span class="w"> </span>--kv<span class="w"> </span><span class="m">5</span>
+
+<span class="c1"># 只跑 30 秒</span>
+python3<span class="w"> </span>scripts/send_gains.py<span class="w"> </span>--duration<span class="w"> </span><span class="m">30</span>
+
+<span class="c1"># 换机器人：改 --match，并从对应 MJCF 读关节名</span>
+python3<span class="w"> </span>scripts/send_gains.py<span class="w"> </span>--match<span class="w"> </span>your_robot<span class="w"> </span>--xml<span class="w"> </span>/path/to/your_robot.xml<span class="w"> </span>--kp<span class="w"> </span><span class="m">100</span><span class="w"> </span>--kv<span class="w"> </span><span class="m">5</span><span class="w"> </span>--limit<span class="w"> </span><span class="m">50</span>
+
+<span class="c1"># 直接指定关节名，不提供 XML</span>
+python3<span class="w"> </span>scripts/send_gains.py<span class="w"> </span>--match<span class="w"> </span>my_robot<span class="w"> </span>--joints<span class="w"> </span>joint1,joint2<span class="w"> </span>--kp<span class="w"> </span><span class="m">80</span><span class="w"> </span>--kv<span class="w"> </span><span class="m">2</span><span class="w"> </span>--limit<span class="w"> </span><span class="m">30</span>
+</code></pre></div>
+<p><strong>4）操作顺序</strong></p>
+<ol>
+<li>另开一个终端运行脚本（保持运行）</li>
+<li>在编辑器里 PIE</li>
+<li>按 <code>P</code> 让 MuJoCo 开始播放（默认是暂停的）</li>
+<li>脚本会自动发现新的 articulation 名字，每 0.25 秒发送一次</li>
+<li>编辑器日志确认：</li>
+</ol>
+<div class="highlight"><pre><span></span><code>ZmqControl: Set PD gains on &#39;g1_29dof_rev_1_2&#39; — matched 29/29 joints
+</code></pre></div>
+<ol>
+<li>脚本输出：</li>
+</ol>
+<div class="highlight"><pre><span></span><code>[   0.0s] articulation: g1_29dof_rev_1_2
+[   1.0s] base_z = 0.991 m  prefix=g1_29dof_rev_1_2
+</code></pre></div>
+<p>如果机器人已经倒地，先停止 PIE，让脚本继续运行，再重新 Play；脚本会自动跟上新的前缀。</p>
+<p><strong>5）注意</strong></p>
+<ul>
+<li>脚本只发增益，不发位置目标；目标由 <code>qpos0</code> 播种或客户端 <code>/control</code> 提供</li>
+<li>所有关节使用同一组 <code>kp/kv/limit</code>；</li>
+<li>只有存在 <code>UMjPDController</code> 的力矩/关节模型才会生效；position/肌肉模型会打 warning</li>
+<li>一次运行只服务一个 articulation；多机器人就多开几个进程，用不同的 <code>--match</code></li>
+</ul>
+<hr />
+<h2 id="_2">总结</h2>
+<p>问题的本质不是 PD 算法写错了，而是<strong>导入的机器人蓝图里根本没有控制器</strong>：<code>MujocoXmlParser</code> 只创建执行器组件，<code>PostSetup</code> 以前只“查找并绑定”，找不到就保持为空。没有控制器时，<code>ApplyControls</code> 把 ZMQ 的位置目标直接写进 <code>d-&gt;ctrl</code>；对 G1 的 <code>&lt;motor&gt;</code> 来说 <code>d-&gt;ctrl</code> 是力矩，于是机器人出生即瘫地。</p>
+<p>修复方式是在 <code>AMjArticulation::PostSetup</code> 里检测到“没有控制器且模型是纯力矩关节执行器”时，自动创建并注册 <code>UMjPDController</code>，绑定执行器、按模型推导力矩上限（通过xml中所给的参数，来分别计算关节级、执行器级、控制范围的力矩，比对出最小值，从而得到力矩的上限。这些力矩都没给出的话，就用默认的200）、用 <code>qpos0</code> 播种目标（为了防止一开始模型就乱动，同样也是ml中所给的参数）；每步由 <code>ComputeAndApply</code> 把位置目标换算成力矩。默认增益是保守兜底，G1 这类人形机器人需要客户端通过 <code>set_gains</code> 提供合适增益（实测 <code>Kp=300 / Kv=5</code> 可稳定站立）。</p>
+              
+            </div>
+          </div><footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+      <p>OpenHUTB 版权所有 &copy; 2026</p>
+  </div>
+
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/OpenHUTB/mujoco_plugin" style="color: #fcfcfc">OpenHUTB</a>
+        </span>
+    
+    
+    
+  </span>
+</div>
+    <script src="../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../..";</script>
+    <script src="../../js/theme_extra.js"></script>
+    <script src="../../js/theme.js"></script>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/raphael/2.2.7/raphael.min.js"></script>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/underscore.js/1.8.3/underscore-min.js"></script>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/js-sequence-diagrams/1.0.6/sequence-diagram-min.js"></script>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/flowchart/1.6.5/flowchart.min.js"></script>
+      <script src="../../js/umlconvert.js"></script>
+      <script src="../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>
